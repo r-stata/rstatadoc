@@ -1,0 +1,83 @@
+/* doc-override.css -- loaded after docnav.css, aligned with the glass theme */
+html.docnav-enabled {
+  --docnav-w-left: 280px;
+  --docnav-w-right: 280px;
+  --docnav-gap: 22px;
+  --docnav-edge: 22px;
+  --docnav-top: 22px;
+  --docnav-accent: #f05c3b;
+  --docnav-accent-soft: rgba(240, 92, 59, .10);
+  --docnav-border: rgba(255, 255, 255, .78);
+  --docnav-ink: #263238;
+  --docnav-ink-soft: #4b5563;
+  --docnav-muted: #607d8b;
+}
+
+/* Frosted side panels, matching the macOS header. */
+html.docnav-enabled .docnav-panel {
+  background: rgba(255, 255, 255, .72) !important;
+  border: 1px solid var(--docnav-border);
+  border-radius: 16px;
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .92),
+              0 18px 44px rgba(31, 45, 61, .14);
+}
+html.docnav-enabled .docnav-head {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .78), rgba(255, 255, 255, .52));
+  border-bottom: 1px solid rgba(255, 255, 255, .8);
+}
+html.docnav-enabled .docnav-btn,
+html.docnav-enabled .docnav-toolbar {
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  backdrop-filter: blur(16px) saturate(180%);
+}
+html.docnav-enabled .docnav-btn {
+  background: rgba(255, 255, 255, .74);
+  border: 1px solid rgba(255, 255, 255, .9);
+  box-shadow: 0 6px 18px rgba(31, 45, 61, .10);
+}
+html.docnav-enabled .docnav-qr img {
+  border: 1px solid rgba(255, 255, 255, .92);
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(31, 45, 61, .10);
+}
+html.docnav-enabled .docnav-media .docnav-badge,
+html.docnav-enabled .docnav-badge {
+  background: var(--docnav-accent-soft);
+  color: var(--docnav-accent);
+}
+
+/* Outline entries mirror the document heading font. */
+html.docnav-enabled .docnav-toc-link,
+html.docnav-enabled .docnav-group-title {
+  font-family: var(--font-heading, 'LXGW WenKai Medium', sans-serif);
+}
+
+/* Keep the hero full-bleed even when the body is padded for the panels. */
+html.docnav-enabled .entry-header {
+  width: calc(100% + 2 * var(--docnav-pad, 0px));
+  margin-left: calc(-1 * var(--docnav-pad, 0px));
+  margin-right: calc(-1 * var(--docnav-pad, 0px));
+  transition: margin-left .18s ease, margin-right .18s ease;
+}
+html.docnav-enabled .hero-shell { max-width: 1080px; }
+
+@media print {
+  html.docnav-enabled .docnav-panel,
+  html.docnav-enabled .docnav-toolbar { display: none !important; }
+  html.docnav-enabled .entry-header {
+    width: auto !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+  html.docnav-enabled .entry-content {
+    border: 0;
+    box-shadow: none;
+  }
+  html.docnav-enabled .docnav-panel {
+    background: #fff !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}

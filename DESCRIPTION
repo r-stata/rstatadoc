@@ -1,0 +1,26 @@
+Package: rstatadoc
+Type: Package
+Title: macOS Glass Style R Markdown HTML Template for RStata
+Version: 1.0.0
+Date: 2026-12-04
+Author: RStata
+Maintainer: RStata <rstata@tidyfriday.cn>
+Description: Provides an R Markdown HTML output format with a macOS-inspired
+    frosted-glass header, optional header cover image, embedded WeChat official
+    account RStata branding, offline KaTeX math, Stata syntax highlighting, a
+    document outline and a figure/table index. The output is self-contained.
+Imports:
+    rmarkdown (>= 1.17),
+    xfun
+Suggests:
+    knitr,
+    jsonlite,
+    magick,
+    showtext,
+    sysfonts
+SystemRequirements: pandoc (>= 1.12.3)
+URL: https://tidyfriday.cn/
+BugReports: https://tidyfriday.cn/
+License: Apache License (>= 2.0)
+Encoding: UTF-8
+Config/roxygen2/version: 8.0.0

@@ -1,0 +1,1132 @@
+/* ==========================================================================
+   docnav.css -- left outline (TOC) + right figure/table index
+   Part of the tidyfridoc2 package. Injected into the rendered HTML by
+   html_pretty() as an extra style sheet (and by inject_docnav() for
+   already-rendered documents), so that it always comes AFTER the theme CSS
+   and can therefore override it on ties.
+   ========================================================================== */
+
+html.docnav-enabled {
+  --docnav-w-left: 270px;
+  --docnav-w-right: 270px;
+  --docnav-gap: 22px;
+  --docnav-edge: 22px;
+  --docnav-top: 22px;
+  --docnav-accent: #3f6fd8;
+  --docnav-accent-soft: rgba(63, 111, 216, 0.10);
+  --docnav-border: #e6e8ec;
+  --docnav-ink: #1f2937;
+  --docnav-ink-soft: #4b5563;
+  --docnav-muted: #9aa2af;
+  /* Horizontal room reserved for the panels. It is applied to BOTH sides so
+     that everything the theme centres (title, author, date, the content card)
+     stays centred on the viewport. */
+  --docnav-pad: 0px;
+}
+
+/*
+   The content column only keeps its full width when the window is wide enough
+   to host the card (900px) plus the two panels.
+*/
+@media (min-width: 1480px) {
+  html.docnav-enabled.docnav-left-open,
+  html.docnav-enabled.docnav-right-open {
+    --docnav-pad: calc(max(var(--docnav-w-left), var(--docnav-w-right)) + var(--docnav-gap));
+  }
+}
+
+body.docnav-enabled {
+  box-sizing: border-box;
+  padding-left: var(--docnav-pad);
+  padding-right: var(--docnav-pad);
+  transition: padding-left 0.18s ease, padding-right 0.18s ease;
+}
+
+/*
+   Theme fix for hpstr: the title block (.header-title) is absolutely
+   positioned and is meant to sit ON TOP of the coloured hero band
+   (.entry-image), which itself spans the whole window. The horizontal body
+   padding would otherwise (a) inset the hero band and (b) push the centred
+   title to the right, because its static position starts inside the padded
+   body while its width resolves against the viewport. So: keep the hero band
+   full bleed and pin the title block to the document origin.
+*/
+html.docnav-enabled .entry-header {
+  width: calc(100% + 2 * var(--docnav-pad));
+  margin-left: calc(-1 * var(--docnav-pad));
+  margin-right: calc(-1 * var(--docnav-pad));
+  transition: margin-left 0.18s ease, margin-right 0.18s ease;
+}
+
+html.docnav-enabled .header-title {
+  left: 0;
+}
+
+/*
+   The coloured hero band (hpstr). Its gradient can be customised from the Rmd
+   YAML through the `docnav_banner` argument of html_pretty(), which sets the
+   --docnav-banner custom property on <html>; the value below is the default
+   palette. The rule is repeated here (and not only in the theme CSS) so that
+   inject_docnav() can recolour documents rendered by an older version of the
+   package as well.
+*/
+html.docnav-enabled .entry-image {
+  background-image: var(--docnav-banner,
+    linear-gradient(-100deg, #fed439, #709ae1, #8a9197, #d2af81, #fd7446, #d5e4a2));
+}
+
+/*
+   Long inline code should not stick out of the (narrower) content column.
+   Code blocks keep their own white-space, so they still scroll sideways -- on
+   screen that is what you want; when printing they wrap instead (see the
+   "code wraps" rule in the @media print block below), because a printed page
+   cannot be scrolled and anything past the right margin would be lost.
+*/
+html.docnav-enabled code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+html.docnav-enabled pre,
+html.docnav-enabled pre > code {
+  white-space: pre;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+/*
+   Display math (KaTeX) has no overflow handling of its own, so a formula that
+   is wider than the content column would widen the whole page -- very visible
+   on a phone, where it leaves a grey strip beside the card. Let it scroll
+   inside the card instead.
+*/
+html.docnav-enabled .katex-display {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 6px;
+}
+
+/* Same idea for wide tables: they shrink, and scroll only when they must. */
+html.docnav-enabled table {
+  max-width: 100%;
+}
+
+html.docnav-enabled .section,
+html.docnav-enabled h1,
+html.docnav-enabled h2,
+html.docnav-enabled h3,
+html.docnav-enabled h4,
+html.docnav-enabled h5,
+html.docnav-enabled h6,
+html.docnav-enabled .docnav-anchor {
+  scroll-margin-top: 18px;
+}
+
+/* The built-in TOC is redundant while our left panel is open */
+html.docnav-enabled.docnav-left-open #TOC {
+  display: none !important;
+}
+
+/* ==========================================================================
+   Panels
+   ========================================================================== */
+
+.docnav-panel {
+  display: none;
+  position: fixed;
+  top: var(--docnav-top);
+  z-index: 1000;
+  box-sizing: border-box;
+  width: 260px;
+  max-height: calc(100vh - var(--docnav-top) - 22px);
+  flex-direction: column;
+  background: #fff;
+  border: 1px solid var(--docnav-border);
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(17, 24, 39, 0.12), 0 2px 6px rgba(17, 24, 39, 0.06);
+  font-family: 'FiraCode', 'Open Sans', -apple-system, BlinkMacSystemFont,
+               'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
+               Arial, sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--docnav-ink);
+  text-align: left;
+  overflow: hidden;
+}
+
+.docnav-panel-left {
+  left: var(--docnav-edge);
+  width: var(--docnav-w-left);
+}
+
+.docnav-panel-right {
+  right: var(--docnav-edge);
+  width: var(--docnav-w-right);
+}
+
+html.docnav-left-open .docnav-panel-left,
+html.docnav-right-open .docnav-panel-right {
+  display: flex;
+}
+
+/* Overlay mode for narrow viewports */
+html.docnav-overlay .docnav-panel {
+  top: 64px;
+  max-height: calc(100vh - 84px);
+  border-radius: 12px;
+}
+
+html.docnav-overlay .docnav-panel-left {
+  left: max(12px, 4vw);
+  width: min(330px, 88vw);
+}
+
+html.docnav-overlay .docnav-panel-right {
+  right: max(12px, 4vw);
+  width: min(350px, 88vw);
+}
+
+.docnav-backdrop {
+  display: none;
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 990;
+  background: rgba(15, 23, 42, 0.28);
+  -webkit-backdrop-filter: blur(1px);
+  backdrop-filter: blur(1px);
+}
+
+html.docnav-overlay.docnav-left-open .docnav-backdrop,
+html.docnav-overlay.docnav-right-open .docnav-backdrop {
+  display: block;
+}
+
+/* ==========================================================================
+   Panel chrome
+   ========================================================================== */
+
+.docnav-head {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  padding: 11px 10px 10px 14px;
+  border-bottom: 1px solid var(--docnav-border);
+  background: linear-gradient(180deg, #fbfcfe, #fff);
+}
+
+.docnav-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #111827;
+  margin-right: 8px;
+}
+
+.docnav-count {
+  font-size: 11px;
+  color: var(--docnav-ink-soft);
+  background: #f1f3f7;
+  border-radius: 999px;
+  padding: 1px 7px;
+  margin-right: auto;
+}
+
+.docnav-icon-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  margin: 0 0 0 4px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--docnav-muted);
+  font: inherit;
+  font-size: 15px;
+  line-height: 18px;
+  cursor: pointer;
+}
+
+.docnav-icon-btn:hover {
+  background: #f1f3f7;
+  color: var(--docnav-accent);
+  border-color: var(--docnav-border);
+}
+
+.docnav-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px 8px 10px;
+}
+
+.docnav-body::-webkit-scrollbar {
+  width: 8px;
+}
+
+.docnav-body::-webkit-scrollbar-thumb {
+  background: #d9dde4;
+  border-radius: 999px;
+}
+
+.docnav-body::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.docnav-filter {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  margin: 0 0 8px;
+  padding: 6px 9px;
+  font: inherit;
+  font-size: 12px;
+  color: var(--docnav-ink);
+  background: #fafbfd;
+  border: 1px solid var(--docnav-border);
+  border-radius: 6px;
+}
+
+.docnav-filter:focus {
+  outline: none;
+  border-color: var(--docnav-accent);
+  box-shadow: 0 0 0 3px var(--docnav-accent-soft);
+}
+
+.docnav-empty {
+  padding: 10px;
+  font-size: 12px;
+  color: var(--docnav-muted);
+  text-align: center;
+}
+
+.docnav-foot {
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--docnav-border);
+}
+
+/* ==========================================================================
+   QR code block (bottom of the left panel)
+   ========================================================================== */
+
+.docnav-qr {
+  flex: 0 0 auto;
+  padding: 10px 12px 12px;
+  border-top: 1px solid var(--docnav-border);
+  background: linear-gradient(0deg, #fbfcfe, #fff);
+  text-align: center;
+}
+
+.docnav-qr img {
+  display: block;
+  width: 150px;
+  max-width: 78%;
+  height: auto;
+  margin: 0 auto 7px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  box-shadow: none !important;
+}
+
+.docnav-qr-text {
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--docnav-ink-soft);
+}
+
+/* ==========================================================================
+   Document statistics block (under the QR block, bottom of the left panel)
+   ========================================================================== */
+
+.docnav-stats {
+  /* Pinned like the QR block: never shrink, so the metrics and both charts
+     stay fully visible while the outline above absorbs the leftover height
+     (it is the part that scrolls). */
+  flex: 0 0 auto;
+  max-height: min(48vh, 400px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 10px 12px 12px;
+  border-top: 1px solid var(--docnav-border);
+  background: linear-gradient(0deg, #fbfcfe, #fff);
+}
+
+.docnav-stats::-webkit-scrollbar {
+  width: 8px;
+}
+
+.docnav-stats::-webkit-scrollbar-thumb {
+  background: #d9dde4;
+  border-radius: 999px;
+}
+
+.docnav-stats::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.docnav-stats-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+}
+
+.docnav-stats-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #111827;
+}
+
+.docnav-metrics {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 8px;
+}
+
+.docnav-metric {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 7px 8px 6px;
+  text-align: center;
+  background: #fff;
+  border: 1px solid var(--docnav-border);
+  border-radius: 8px;
+}
+
+.docnav-metric-val {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--docnav-accent);
+  /* Never truncate: a reading time such as "不足 1 分钟" or "1,234 分钟" may
+     need a second line, and both cards stretch to the same height anyway. */
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.docnav-metric-key {
+  display: block;
+  margin-top: 3px;
+  font-size: 10.5px;
+  color: var(--docnav-muted);
+}
+
+.docnav-stats-meta {
+  margin: 0 0 9px;
+  font-size: 10.5px;
+  color: var(--docnav-muted);
+}
+
+.docnav-chart-box {
+  margin: 0 0 9px;
+}
+
+.docnav-chart-title {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-bottom: 3px;
+  font-size: 11px;
+  color: var(--docnav-ink-soft);
+}
+
+.docnav-chart-name {
+  font-weight: 600;
+}
+
+.docnav-chart-note {
+  margin-left: auto;
+  font-size: 10px;
+  color: var(--docnav-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.docnav-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #fff;
+  border: 1px solid var(--docnav-border);
+  border-radius: 6px;
+}
+
+.docnav-chart-axis {
+  stroke: #d7dbe2;
+  stroke-width: 1;
+}
+
+.docnav-chart-zero {
+  stroke: #d7dbe2;
+  stroke-width: 1;
+  stroke-dasharray: 2 2;
+}
+
+.docnav-chart-bar {
+  fill: var(--docnav-accent);
+  fill-opacity: 0.72;
+}
+
+.docnav-chart-line {
+  fill: none;
+  stroke: var(--docnav-accent);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.docnav-chart-dot {
+  fill: #fff;
+  stroke: var(--docnav-accent);
+  stroke-width: 1.1;
+}
+
+.docnav-chart-num {
+  font-size: 7.5px;
+  fill: #6b7280;
+}
+
+.docnav-chart-lab {
+  font-size: 7.5px;
+  fill: #8a919c;
+}
+
+.docnav-stats-note {
+  margin: -3px 0 9px;
+  font-size: 10px;
+  line-height: 1.45;
+  color: var(--docnav-muted);
+}
+
+.docnav-print {
+  /* Compact, right aligned in the statistics title row. */
+  display: inline-block;
+  flex: 0 0 auto;
+  margin-left: auto;
+  padding: 3px 8px;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  color: var(--docnav-accent);
+  background: #fff;
+  border: 1px solid var(--docnav-border);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.docnav-print:hover {
+  background: var(--docnav-accent-soft);
+  border-color: var(--docnav-accent);
+}
+
+.docnav-print:active {
+  transform: translateY(1px);
+}
+
+.docnav-top-link {
+  display: block;
+  padding: 5px 10px;
+  font-size: 12px;
+  color: var(--docnav-ink-soft);
+  text-decoration: none !important;
+  border: 0 !important;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.docnav-top-link:hover {
+  background: #f3f5f9;
+  color: var(--docnav-accent);
+}
+
+/* ==========================================================================
+   Left panel: outline
+   ========================================================================== */
+
+.docnav-toc-link {
+  display: block;
+  position: relative;
+  padding: 5px 9px 5px 10px;
+  margin: 1px 0;
+  border: 0 !important;
+  border-radius: 6px;
+  color: #374151;
+  text-decoration: none !important;
+  font-size: 12.5px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.docnav-toc-link:hover {
+  background: #f3f5f9;
+  color: #111827;
+}
+
+.docnav-toc-link.docnav-l0 {
+  font-weight: 600;
+  font-size: 13px;
+  color: #1f2937;
+}
+
+.docnav-toc-link.docnav-l1 {
+  padding-left: 21px;
+  font-size: 12.5px;
+}
+
+.docnav-toc-link.docnav-l2 {
+  padding-left: 33px;
+  font-size: 12px;
+  color: var(--docnav-ink-soft);
+}
+
+.docnav-toc-link.docnav-l3 {
+  padding-left: 45px;
+  font-size: 12px;
+  color: var(--docnav-muted);
+}
+
+.docnav-toc-link.docnav-l4,
+.docnav-toc-link.docnav-l5 {
+  padding-left: 55px;
+  font-size: 11.5px;
+  color: var(--docnav-muted);
+}
+
+.docnav-toc-link.is-active {
+  background: var(--docnav-accent-soft);
+  color: var(--docnav-accent) !important;
+  font-weight: 600;
+}
+
+.docnav-toc-link.is-active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 5px;
+  bottom: 5px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--docnav-accent);
+}
+
+.docnav-toc-item.is-hidden {
+  display: none;
+}
+
+/* ==========================================================================
+   Right panel: figures & tables
+   ========================================================================== */
+
+.docnav-group-title {
+  padding: 8px 6px 5px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--docnav-muted);
+}
+
+.docnav-media {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0 0 10px;
+  padding: 0;
+  overflow: hidden;
+  text-align: left;
+  background: #fff;
+  border: 1px solid var(--docnav-border);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.docnav-media:hover {
+  border-color: var(--docnav-accent);
+  box-shadow: 0 4px 14px rgba(17, 24, 39, 0.10);
+}
+
+.docnav-media.is-active {
+  border-color: var(--docnav-accent);
+  box-shadow: 0 0 0 2px var(--docnav-accent-soft);
+}
+
+.docnav-media.is-hidden {
+  display: none;
+}
+
+.docnav-thumb {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 92px;
+  overflow: hidden;
+  background: #fdfdff;
+  border-bottom: 1px solid #f1f3f7;
+}
+
+.docnav-thumb img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 92px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none !important;
+}
+
+.docnav-thumb.is-table {
+  align-items: flex-start;
+  justify-content: flex-start;
+  height: 92px;
+  padding: 7px 6px;
+  background: #fff;
+}
+
+.docnav-thumb.is-plain img {
+  display: none;
+}
+
+.docnav-mini {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.docnav-mini table {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  border-collapse: collapse;
+  font-size: 8.5px !important;
+  line-height: 1.3;
+}
+
+.docnav-mini table th,
+.docnav-mini table td {
+  padding: 2px 3px !important;
+}
+
+.docnav-thumb-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  font-size: 11px;
+  color: var(--docnav-muted);
+}
+
+.docnav-cap {
+  padding: 7px 9px 8px;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--docnav-ink-soft);
+}
+
+.docnav-badge {
+  font-weight: 700;
+  color: var(--docnav-accent);
+  margin-right: 4px;
+}
+
+.docnav-ttl {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ==========================================================================
+   Floating toolbar (narrow screens / collapsed panels)
+   ========================================================================== */
+
+.docnav-toolbar {
+  display: none;
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 1200;
+  gap: 8px;
+  font-family: 'FiraCode', 'Open Sans', -apple-system, BlinkMacSystemFont,
+               'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
+               Arial, sans-serif;
+}
+
+html.docnav-toolbar-show .docnav-toolbar {
+  display: flex;
+}
+
+.docnav-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  padding: 7px 13px;
+  font: inherit;
+  font-size: 12px;
+  color: #374151;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid var(--docnav-border);
+  border-radius: 999px;
+  box-shadow: 0 4px 14px rgba(17, 24, 39, 0.12);
+  cursor: pointer;
+}
+
+.docnav-btn:hover {
+  color: var(--docnav-accent);
+  border-color: var(--docnav-accent);
+}
+
+.docnav-btn.is-on {
+  color: #fff;
+  background: var(--docnav-accent);
+  border-color: var(--docnav-accent);
+}
+
+/* ==========================================================================
+   Jump target highlight
+   ========================================================================== */
+
+.docnav-flash {
+  animation: docnav-flash 1.5s ease-out 1;
+  border-radius: 3px;
+}
+
+@keyframes docnav-flash {
+  0% {
+    background-color: rgba(63, 111, 216, 0.16);
+    box-shadow: 0 0 0 4px rgba(63, 111, 216, 0.20);
+  }
+  70% {
+    background-color: rgba(63, 111, 216, 0.06);
+    box-shadow: 0 0 0 4px rgba(63, 111, 216, 0.06);
+  }
+  100% {
+    background-color: transparent;
+    box-shadow: 0 0 0 0 rgba(63, 111, 216, 0);
+  }
+}
+
+/* ==========================================================================
+   Print
+   ========================================================================== */
+
+@media print {
+  /*
+     Page geometry plus a running footer on every printed page: the branding on
+     the left and the page number ("current / total") on the right.
+
+     Chromium supports @page margin boxes from version 131 (Nov 2024), and
+     counter(page)/counter(pages) only resolve inside a margin box -- putting
+     them into an ordinary element would print "0" on every page. The footer
+     text is read from a custom property so that html_pretty() and
+     inject_docnav() can change it (see docnav_print_text in R).
+  */
+  @page {
+    margin: 14mm 12mm 18mm 12mm;
+
+    @bottom-left {
+      content: var(--docnav-print-text, "微信公众号 RStata");
+      font-family: 'FiraCode', 'Open Sans', -apple-system, BlinkMacSystemFont,
+                   'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
+                   Arial, sans-serif;
+      font-size: 8.5pt;
+      color: #8a9197;
+    }
+
+    @bottom-right {
+      content: counter(page) " / " counter(pages);
+      font-family: 'FiraCode', 'Open Sans', -apple-system, BlinkMacSystemFont,
+                   'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
+                   Arial, sans-serif;
+      font-size: 8.5pt;
+      color: #8a9197;
+    }
+  }
+
+  /* The navigation UI never belongs in the printed document. */
+  .docnav-panel,
+  .docnav-toolbar,
+  .docnav-backdrop {
+    display: none !important;
+  }
+
+  /* ... but the theme's own table of contents is welcome back. */
+  html.docnav-enabled.docnav-left-open #TOC {
+    display: block !important;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+    background-image: none !important;
+    overflow: visible !important;
+  }
+
+  body.docnav-enabled {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  /* Undo the horizontal bleed added for the on-screen panels. */
+  html.docnav-enabled .entry-header {
+    width: auto !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+
+  /*
+     Anything the themes render as a viewport-sized scroller would be clipped
+     to a single page by the print engine, so let it flow instead.
+  */
+  .post-listing,
+  .cover,
+  .tocify-wrapper {
+    position: static !important;
+    top: auto !important;
+    height: auto !important;
+    max-height: none !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+
+  /*
+     Neutral grey shells -> white. This is the rule the "print to PDF" button
+     in the statistics block is about: the grey page backdrop (hpstr #e8e8e8,
+     tactile #e7e7e7, architect/leonids #fafafa/#f5f5f5) and the grey table
+     stripes become white, so the PDF has no visible grey blocks.
+  */
+  .post-listing,
+  .cover,
+  .cover-card,
+  #container,
+  #page,
+  .outer,
+  .wrapper,
+  .page-wrap,
+  .container,
+  .inner,
+  .toc,
+  .tocify,
+  .tocify-wrapper,
+  .toc-content,
+  .nav,
+  .site-footer,
+  .main-content,
+  #main,
+  #main-content,
+  #content-wrapper,
+  #post,
+  section.post,
+  .entry,
+  .hentry,
+  article,
+  .footer,
+  footer {
+    background: #fff !important;
+    background-color: #fff !important;
+    background-image: none !important;
+    box-shadow: none !important;
+  }
+
+  /* No shadows anywhere in the PDF. */
+  *,
+  *::before,
+  *::after {
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  /*
+     ... and no decorative borders or outlines either: the card outline, the
+     grey rules around the content column, and the frames around images, code
+     blocks and table cells are all dropped, so the PDF is plain black on white.
+  */
+  .post-listing,
+  .cover,
+  .cover-card,
+  #container,
+  #page,
+  .outer,
+  .wrapper,
+  .page-wrap,
+  .container,
+  .inner,
+  .toc,
+  .tocify,
+  .tocify-wrapper,
+  .toc-content,
+  .nav,
+  .site-footer,
+  .main-content,
+  #main,
+  #main-content,
+  #content-wrapper,
+  #post,
+  section.post,
+  .entry,
+  .hentry,
+  article,
+  header,
+  .page-header,
+  .entry-header,
+  .entry-image,
+  footer,
+  .footer,
+  .docnav-anchor,
+  table,
+  thead,
+  tbody,
+  tfoot,
+  tr,
+  th,
+  td,
+  caption,
+  figure,
+  figcaption,
+  img,
+  svg,
+  pre,
+  code,
+  kbd,
+  samp,
+  hr,
+  .sourceCode,
+  .katex-display {
+    border: none !important;
+    border-width: 0 !important;
+    outline: none !important;
+  }
+
+  /* Callouts keep their card look in the PDF, just like on screen. */
+  blockquote, .note, .ok {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  tr:nth-child(odd),
+  tr:nth-child(even),
+  tbody tr,
+  pre,
+  code {
+    background-color: #fff !important;
+    background-image: none !important;
+  }
+
+  /*
+     Code wraps in the PDF.
+
+     On screen a code block is an overflow box that scrolls sideways, and the
+     themes keep `white-space: pre` on it. A printed page cannot be scrolled, so
+     a line wider than the printable area would simply be cut off at the right
+     margin -- the end of the line would never appear in the PDF. `pre-wrap`
+     keeps the line breaks and the indentation of the source (unlike `pre-line`)
+     and only breaks a line when it does not fit.
+
+     `overflow-wrap: anywhere` (not `break-word`) is what makes a single long
+     token -- a path, a URL, a base64 blob -- break as well. The reason is the
+     syntax highlighter: pandoc wraps every token in
+     `<span style="display:inline-block">`, and an inline-block is an atomic
+     box. `overflow-wrap: break-word` is required *not* to change the
+     min-content size of a box, so such a span is always laid out at the full
+     width of its token and overflows the page instead of breaking; `anywhere`
+     is allowed to lower the min-content size, so the span shrinks to the line
+     and the token breaks inside it. Both properties produce the same visual
+     result for ordinary running text, `anywhere` is simply the one that also
+     works inside atomic inline boxes.
+
+     The `!important` is needed because the theme style sheets set
+     `white-space: pre` on `pre code` with a similar specificity, and several of
+     them also set `word-wrap: normal` / `word-break: normal`.
+
+     The `display` reset matters just as much: a theme that renders <pre> as a
+     flex container (the hpstr style sheet used to do that with
+     `display: -webkit-box`) would size it to its min-content width, and no
+     wrapping property can apply in that case. Only the block-level boxes are
+     forced back to `block`; an inline <code> has to stay inline.
+  */
+  pre,
+  .sourceCode {
+    display: block !important;
+  }
+
+  pre,
+  pre > code,
+  pre code,
+  code,
+  kbd,
+  samp,
+  .sourceCode,
+  .sourceCode pre,
+  .sourceCode code,
+  .sourceCode > code {
+    white-space: pre-wrap !important;
+    overflow-wrap: anywhere !important;
+    word-break: normal !important;
+    overflow: visible !important;
+    max-width: 100% !important;
+  }
+
+  /*
+     Pandoc's print style sheet indents every token of a code block by 5em
+     (`pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em }`).
+     That is meant for line-numbered code, where the indent has to line up the
+     running text with the numbers; with the wrapping above it would simply push
+     every continuation line of ordinary code 5em to the right. Cancel it for
+     code blocks that have no line numbers.
+  */
+  pre:not(.numberSource) > code.sourceCode > span {
+    text-indent: 0 !important;
+    padding-left: 0 !important;
+  }
+
+  /* Inline code has no need to break mid-token as aggressively as on screen. */
+  .entry-content :not(pre) > code {
+    overflow-wrap: break-word !important;
+  }
+
+  /*
+     The coloured hero band stays coloured, and its white text has to survive
+     "background graphics: off" in the print dialog. Same for the table head
+     cells, which would otherwise lose the only thing that sets them apart
+     once their borders are gone.
+  */
+  header,
+  .page-header,
+  .entry-header,
+  .entry-image,
+  .header-title,
+  .project-name,
+  th {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* On-screen only decorations. */
+  .docnav-flash {
+    animation: none !important;
+  }
+
+  a {
+    color: inherit !important;
+    text-decoration: none !important;
+  }
+}

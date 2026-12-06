@@ -1,0 +1,76 @@
+/* rstatadoc-glass.css -- syntax colours tuned for the frosted-glass code card.
+   Soft amber/coral keywords, slate comments and cool blue functions stay
+   legible on the translucent white card and still print cleanly. */
+
+code span {
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .72);
+}
+
+/* Keywords: warm coral, echoing the document accent (no background chip). */
+code span.kw {
+  color: #c2410c;
+  font-weight: 600;
+  background: none !important;
+  border-radius: 0;
+  padding: 0;
+}
+
+/* Types and attributes: violet. */
+code span.dt,
+code span.at,
+code span.cn,
+code span.sc { color: #7c3aed; }
+
+/* Numeric literals: teal. */
+code span.dv,
+code span.bn,
+code span.fl,
+code span.il,
+code span.mu { color: #0f766e; }
+
+/* Strings and characters: honey amber. */
+code span.st,
+code span.ch,
+code span.ss { color: #a16207; }
+
+/* Comments and metadata: muted slate, italic. */
+code span.co,
+code span.cp,
+code span.do,
+code span.ot {
+  color: #8494a0;
+  font-style: italic;
+}
+
+/* Functions and variables: deep sky blue. */
+code span.fu,
+code span.nf,
+code span.va { color: #2563eb; font-weight: 600; }
+
+/* Operators and punctuation: slightly darker ink. */
+code span.op,
+code span.pp,
+code span.no,
+code span.nd { color: #526475; }
+
+/* Errors and alerts. */
+code span.al {
+  color: #dc2626;
+  font-weight: 700;
+  background: rgba(220, 38, 38, .09);
+  border-radius: 3px;
+  padding: 0 2px;
+}
+code span.er {
+  color: #b91c1c;
+  background: rgba(220, 38, 38, .13);
+  border-radius: 3px;
+  padding: 0 2px;
+}
+
+/* Less common pandoc tokens. */
+code span.vc,
+code span.vg,
+code span.sr { color: #1d4ed8; }
+code span.ex,
+code span.ip { color: #7c3aed; font-weight: 600; }

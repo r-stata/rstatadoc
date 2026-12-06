@@ -1,0 +1,113 @@
+---
+title: "案例分析标题"
+author: "微信公众号 RStata"
+date: "`r Sys.Date()`"
+header_kicker: "RStata · Document"
+# 用自己的图片：相对 Rmd 所在目录的路径、绝对路径、http(s) URL 或 data: URI 均可
+# 例如：header_image: "images/my-cover.png"
+header_image: embedded
+header_image_alt: "抽象网络关系图"
+header_image_caption: "网络关系示意封面"
+# cover_intro: "封面上的开头介绍；不填则自动提取正文第一段"
+output:
+  rstatadoc::html_doc:
+    math: katex
+    highlight: rstatadoc-glass
+    docnav: true
+    docnav_toc: true
+    docnav_media: true
+    docnav_levels: 3
+    docnav_min_width: 1480
+    docnav_toc_title: "目录"
+    docnav_media_title: "图表索引"
+    docnav_filter: true
+    docnav_smooth: true
+    docnav_qr: true
+    docnav_qr_text: "欢迎关注微信公众号 RStata"
+    docnav_stats: true
+    # random：每次编译随机生成柔和渐变（HTML 与封面图保持一致）
+    # 也可填固定渐变，如 "linear-gradient(125deg, #f7b08a 0%, #f8d3a8 28%, #b9cff6 62%, #d9e6ff 100%)"
+    banner: random
+    docnav_print_footer: true
+    docnav_print_text: "微信公众号 RStata"
+    favicon: embedded
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  dpi = 300,
+  fig.width = 9.708,
+  fig.height = 6,
+  warning = FALSE,
+  message = FALSE,
+  fig.align = "center",
+  comment = "#>"
+)
+```
+
+## 一、文档概览
+
+这是 `rstatadoc` 模板的示例文档：顶部是 macOS 风格的磨砂玻璃 header，右侧可放封面图片（本地图片、URL 或 `data:` URI 均可，本地图片会自动内嵌到 HTML）。文档默认内嵌微信公众号 RStata 的作者信息、页脚、二维码、站点图标（favicon）与打印页脚，并支持：
+
+- 左侧目录与右侧图表索引（宽屏固定，窄屏可展开）；
+- 离线 KaTeX 公式；
+- Pandoc + Kate XML 实现的 Stata 代码高亮，默认使用贴合玻璃卡片的 `rstatadoc-glass` 配色；
+- 卡片、徽章、表格、提示框与图注样式；
+- 代码块带语言标签与「复制代码 / 下载代码 / PNG / SVG」按钮，PNG/SVG 为 carbon 窗口 + Monokai 配色的高清代码图片；表格右上角有「复制 Markdown / PNG / SVG」按钮，图表带磨砂玻璃底衬；
+- 正文图片按原始宽高比自动设宽：宽高比 > 2 时为 100%，< 0.5 时为 50%，其余为 80%；
+- 图片点击可放大预览，支持左右按钮、方向键切换与 Esc 关闭；
+- 编译时同时生成 `cover_2_35_1.png`（2350×1000）和 `cover_16_9.png`（1920×1080）两张封面，展示 header_image、标题与开头介绍且图片完整显示；各级标题使用文凯 Medium 字体；
+- 打印 PDF 时自动切换为简洁标题块、A4 页边距与页脚页码。
+
+设置 `header_image: false` 可以隐藏封面图，只保留玻璃标题区。
+
+## 二、公式
+
+行内公式可以写成 $y = \beta_0 + \beta_1 x + \varepsilon$，独立公式使用 `$$ ... $$`：
+
+$$
+\hat{\beta}_1
+= \frac{\sum_{i=1}^n (x_i - \bar{x})(y_i - \bar{y})}
+       {\sum_{i=1}^n (x_i - \bar{x})^2}
+$$
+
+## 三、Stata 代码高亮
+
+```stata
+clear all
+use "supply_network_2025.dta", clear
+netplot using "edges.dta", nodevar(node) fromvar(from) tovar(to) ///
+    method(fr) iters(100) spacing(2) saving(plot.dta) replace
+netgraph using plot.dta, groupvar(islisted) label ///
+    title("供应链网络") saving(network.png) width(3200) replace
+```
+
+## 四、表格与图片索引
+
+表 1 是一张示例表；右栏会自动把它加入图表索引。
+
+```{r example-table, echo=FALSE}
+knitr::kable(
+  data.frame(
+    布局 = c("stress", "fr", "kk"),
+    特点 = c("全局距离保真", "弹簧模型直观", "强调短距离关系"),
+    推荐场景 = c("论文配图", "中小网络", "与 stress 对比")
+  ),
+  caption = "表 1：常用布局对比"
+)
+```
+
+图 1 是一张由 R 代码生成的示例图，同样会自动进入右侧图表索引。
+
+```{r example-figure, fig.cap="图 1：示例散点图"}
+plot(cars, main = "示例散点图", col = "#f05c3b", pch = 19)
+```
+
+## 五、提示框
+
+<div class="note"><strong>提示：</strong><code>header_image</code> 写在 YAML 顶层即可；写成相对路径时会按 Rmd 所在目录解析。</div>
+
+> Markdown 块引用现在与提示框使用同一套卡片样式。
+
+<div class="ok"><strong>完成：</strong>渲染后打开 HTML，即可看到磨砂玻璃 header、目录与图表索引。</div>
