@@ -23,6 +23,14 @@
 
 rstatadoc is an R Markdown HTML output format. It asks you to learn no new syntax — just swap `rmarkdown::html_document()` for `rstatadoc::html_doc()` and you get a page ready to publish: a macOS-style frosted-glass header with an optional cover image, rounded content cards, an outline on the left and a figure/table index on the right, offline math, Stata syntax highlighting, and copy/download buttons on code blocks and tables. Fonts, images and math scripts are embedded into a single HTML file by default.
 
+<p align="center">
+  <img src="docs/screenshots/01-overview.png" width="900" alt="rstatadoc preview: frosted-glass header, outline and figure/table index">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/02-code-highlight.png" width="900" alt="rstatadoc preview: Stata syntax highlighting and code-block buttons">
+</p>
+
 - Native R Markdown output format with two entry points, `html_doc()` and `html_gallery()`, plus an RStudio template
 - macOS-style frosted-glass header: a random soft gradient or your own, a cover image, a kicker above the title, a favicon, RStata QR code and footer
 - **Offline** KaTeX math (MathJax optional), and Stata highlighting via Pandoc with a bundled Kate XML definition

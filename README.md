@@ -23,6 +23,14 @@
 
 rstatadoc 是一个 R Markdown HTML 输出格式：不引入新的写作语法，只把 `rmarkdown::html_document()` 换成 `rstatadoc::html_doc()`，就得到一份可以直接发出去的网页——顶部是 macOS 风格的磨砂玻璃 header，右侧可选封面图，正文是圆角卡片；左侧目录、右侧图表索引、离线公式、Stata 代码高亮、代码块/表格的复制与下载按钮都已就位。所有字体、图片、公式脚本默认内嵌在单个 HTML 里。
 
+<p align="center">
+  <img src="docs/screenshots/01-overview.png" width="900" alt="rstatadoc 效果预览：磨砂玻璃标题区、左侧目录与右侧图表索引">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/02-code-highlight.png" width="900" alt="rstatadoc 效果预览：Stata 代码高亮与代码块按钮">
+</p>
+
 - 原生 R Markdown 输出格式，`html_doc()` / `html_gallery()` 两个入口；兼容 RStudio 模板
 - macOS 风格磨砂玻璃 header：随机柔和渐变或自定义渐变、封面图、标题上方小标签、站点图标、RStata 二维码与页脚
 - **离线** KaTeX 公式（也可切回 MathJax），Pandoc + 内置 Kate XML 实现 Stata 语法高亮
