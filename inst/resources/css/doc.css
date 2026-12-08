@@ -287,6 +287,10 @@ pre {
               inset 0 1px 0 rgba(255, 255, 255, .92);
 }
 pre code { background: transparent; border: 0; padding: 0; }
+/* Code is code: never italicise comments or lines starting with *. */
+div.sourceCode pre,
+div.sourceCode code,
+div.sourceCode span { font-style: normal !important; }
 
 /* Pandoc wraps highlighted blocks in div.sourceCode: make it one glass card. */
 div.sourceCode {

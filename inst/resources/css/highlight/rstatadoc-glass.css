@@ -33,13 +33,13 @@ code span.st,
 code span.ch,
 code span.ss { color: #a16207; }
 
-/* Comments and metadata: muted slate, italic. */
+/* Comments and metadata: muted slate, upright (never italic in code). */
 code span.co,
 code span.cp,
 code span.do,
 code span.ot {
   color: #8494a0;
-  font-style: italic;
+  font-style: normal;
 }
 
 /* Functions and variables: deep sky blue. */

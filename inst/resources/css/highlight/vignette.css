@@ -8,7 +8,7 @@ code span.bn { color: #d14; } /* BaseN */
 code span.fl { color: #d14; } /* Float */
 code span.ch { color: #d14; } /* Char */
 code span.st { color: #d14; } /* String */
-code span.co { color: #888888; font-style: italic; } /* Comment */
+code span.co { color: #888888; font-style: normal; } /* Comment */
 code span.ot { color: #007020; } /* OtherToken */
 code span.al { color: #ff0000; font-weight: bold; } /* AlertToken */
 code span.fu { color: #900; font-weight: bold; } /* Function calls */

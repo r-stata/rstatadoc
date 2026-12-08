@@ -124,7 +124,7 @@
           return {
             c: col,
             b: col === MO.kw || col === MO.type || col === MO.fn,
-            i: col === MO.comment
+            i: false
           };
         }
       }

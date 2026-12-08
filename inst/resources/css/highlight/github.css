@@ -5,5 +5,5 @@ code span.bn { color: #0086b3; } /* BaseN */
 code span.fl { color: #0086b3; } /* Float */
 code span.ch { color: #4070a0; } /* Char */
 code span.st { color: #183691; } /* String */
-code span.co { color: #969896; font-style: italic; } /* Comment */
+code span.co { color: #969896; font-style: normal; } /* Comment */
 code span.ot { color: #007020; } /* Other */
