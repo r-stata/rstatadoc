@@ -52,6 +52,11 @@
 #' @param docnav_print_text Text in the printed footer.
 #' @param favicon Favicon. The default \code{"embedded"} inlines the bundled
 #'   RStata \code{favicon.svg}; \code{NULL}/\code{FALSE} disables it.
+#' @param titlepic Generate \code{titlepic.png} on every render: a white-card
+#'   RStata title image built from \code{header_image} and the document title,
+#'   using the \code{create_titlepic()} HTML/Chrome pipeline. Needs Chrome and
+#'   \code{pagedown}/\code{pdftools}. Set \code{FALSE} to skip it; a top-level
+#'   \code{titlepic} YAML key wins.
 #' @param \dots Additional arguments passed to \code{html_document()}.
 #'
 #' @return An R Markdown output format.
@@ -84,6 +89,7 @@ html_doc <- function(highlight = "rstatadoc-glass",
                      docnav_print_footer = TRUE,
                      docnav_print_text = "\u5fae\u4fe1\u516c\u4f17\u53f7 RStata",
                      favicon = "embedded",
+                     titlepic = TRUE,
                      ...) {
 
     ## Resolve "random" once per render so the HTML header and both cover
@@ -153,6 +159,32 @@ html_doc <- function(highlight = "rstatadoc-glass",
                               files_dir, output_dir) {
         if (!dir.exists(files_dir)) dir.create(files_dir, recursive = TRUE)
 
+        ## Keep the RStata QR poster and copyright notice beside the Rmd so
+        ## authors can link to them from the document. Existing files are
+        ## never overwritten.
+        rmd_dir <- if (!is.null(input_file) && length(input_file) &&
+                       !is.na(input_file[1]) && file.exists(input_file[1])) {
+            dirname(input_file[1])
+        } else {
+            getwd()
+        }
+        bundled <- c(
+            "rstata.png" = system.file("resources", "images", "rstata.png",
+                                       package = "rstatadoc"),
+            "版权声明.pdf" = system.file("resources", "docs", "版权声明.pdf",
+                                     package = "rstatadoc")
+        )
+        for (nm in names(bundled)) {
+            src <- bundled[[nm]]
+            if (nzchar(src) && file.exists(src)) {
+                dst <- file.path(rmd_dir, nm)
+                if (!file.exists(dst) && !isTRUE(file.copy(src, dst))) {
+                    warning("could not copy ", nm, " to ", rmd_dir,
+                            call. = FALSE)
+                }
+            }
+        }
+
         pandoc_flags <- character(0)
 
         ## Images, fonts and JavaScript live next to the HTML so that Pandoc
@@ -202,13 +234,14 @@ html_doc <- function(highlight = "rstatadoc-glass",
         h_intro <- meta_value("cover_intro", cover_intro)
         if (isFALSE(h_intro)) h_intro <- ""
 
-        ## Always emit two ready-to-share cover images next to the HTML.
+        ## Always emit the ready-to-share title images next to the HTML.
         cover_title <- meta_value("title", "RStata Document")
         if (!is.null(output_dir)) {
+            cover_image <- .rstatadoc_cover_image_path(h_image, input_file)
             tryCatch(
                 .rstatadoc_make_covers(
                     cover_title, output_dir, h_kick, banner,
-                    header_image = .rstatadoc_cover_image_path(h_image, input_file),
+                    header_image = cover_image,
                     intro = .rstatadoc_cover_intro(input_file, metadata, h_intro)
                 ),
                 error = function(e) {
@@ -216,6 +249,16 @@ html_doc <- function(highlight = "rstatadoc-glass",
                             conditionMessage(e), call. = FALSE)
                 }
             )
+            if (!isFALSE(meta_value("titlepic", titlepic))) {
+                tryCatch(
+                    .rstatadoc_make_titlepic(cover_title, output_dir,
+                                             image = cover_image),
+                    error = function(e) {
+                        warning("titlepic could not be generated: ",
+                                conditionMessage(e), call. = FALSE)
+                    }
+                )
+            }
         }
 
         ## Pass large data URIs through files and a Lua filter: --variable
@@ -907,9 +950,184 @@ html_gallery <- html_doc
         invisible(NULL)
     }
 
-    draw(2350, 1000, file.path(output_dir, "cover_2_35_1.png"))
-    draw(1920, 1080, file.path(output_dir, "cover_16_9.png"))
-    invisible(c("cover_2_35_1.png", "cover_16_9.png"))
+    draw(2350, 1000, file.path(output_dir, "wechat_titlepic.png"))
+    draw(1920, 1080, file.path(output_dir, "duanshu_titlepic.png"))
+    invisible(c("wechat_titlepic.png", "duanshu_titlepic.png"))
+}
+
+## ---------------------------------------------------------------------------
+## White-card title picture (RStata titlepic style)
+## ---------------------------------------------------------------------------
+
+## Remote header images have to be on disk before magick / raster can read
+## them; keep the same resolution rule as .rstatadoc_cover_image_path().
+.rstatadoc_titlepic_local <- function(path) {
+    if (is.null(path) || length(path) == 0L || is.na(path[1]) ||
+        !nzchar(path[1])) {
+        return("")
+    }
+    path <- as.character(path)[1]
+    if (!grepl("^(https?:)?//", path)) return(path)
+    ext <- tolower(tools::file_ext(path))
+    if (!nzchar(ext)) ext <- "png"
+    tmp <- tempfile(fileext = paste0(".", ext))
+    ok <- tryCatch({
+        status <- utils::download.file(path, tmp, quiet = TRUE, mode = "wb")
+        is.numeric(status) && status == 0 && file.exists(tmp) && file.size(tmp) > 0
+    }, error = function(e) FALSE)
+    if (ok) tmp else ""
+}
+
+## Port of rstatacreator:::extract_edge_colors(): the white-card title image
+## takes its background from the cover image's bottom-left edge pixel.
+.rstatadoc_edge_colors <- function(image_path, edge_width = 1L) {
+    img <- magick::image_read(image_path)
+    info <- magick::image_info(img)
+    width <- info$width[1]
+    height <- info$height[1]
+    corner <- function(x, y) {
+        cropped <- magick::image_crop(
+            img, magick::geometry_area(edge_width, edge_width, x, y))
+        as.raster(cropped)[1, 1]
+    }
+    list(top_left = corner(0, 0),
+         top_right = corner(width - edge_width, 0),
+         bottom_left = corner(0, height - edge_width),
+         bottom_right = corner(width - edge_width, height - edge_width))
+}
+
+## Direct port of rstatacreator::create_titlepic(): render the same HTML card
+## with headless Chrome and convert it to PNG. Unlike the original, all
+## assets (font, QR code, header image) are staged locally so the render
+## works offline and never leaves temp files in the Rmd directory.
+.rstatadoc_make_titlepic <- function(title, output_dir, image = NULL) {
+    if (is.null(output_dir) || length(output_dir) == 0L ||
+        is.na(output_dir[1]) || !nzchar(output_dir[1])) {
+        return(invisible(NULL))
+    }
+    for (pkg in c("magick", "knitr", "pagedown", "pdftools")) {
+        if (!requireNamespace(pkg, quietly = TRUE)) {
+            stop("titlepic generation requires the ", pkg, " package",
+                 call. = FALSE)
+        }
+    }
+    dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
+
+    title <- if (is.null(title) || length(title) == 0L ||
+                 is.na(title[1]) || !nzchar(title[1])) {
+        "RStata Document"
+    } else {
+        enc2utf8(as.character(title[1]))
+    }
+    image <- .rstatadoc_titlepic_local(image)
+    if (!nzchar(image) || !file.exists(image)) {
+        image <- system.file("resources", "images", "header-cover.svg",
+                             package = "rstatadoc")
+    }
+    if (!nzchar(image) || !file.exists(image)) {
+        stop("no header image available for titlepic", call. = FALSE)
+    }
+
+    work_dir <- tempfile("rstatadoc-titlepic-")
+    dir.create(work_dir, recursive = TRUE)
+    on.exit(unlink(work_dir, recursive = TRUE, force = TRUE), add = TRUE)
+
+    ## Normalise SVG / JPEG / remote downloads to PNG, then trim the blank
+    ## edge just like create_titlepic() does with knitr::plot_crop().
+    src <- file.path(work_dir, "header.png")
+    magick::image_write(magick::image_read(image), src, format = "png")
+    cropped <- file.path(work_dir, "cropped_header.png")
+    file.copy(src, cropped, overwrite = TRUE)
+    try(knitr::plot_crop(cropped), silent = TRUE)
+
+    colors <- tryCatch(.rstatadoc_edge_colors(src), error = function(e) NULL)
+    bg <- if (is.null(colors)) "#ffffff" else
+        substr(as.character(colors$bottom_left), 1, 7)
+    if (is.na(bg) || !grepl("^#[0-9A-Fa-f]{6}$", bg)) bg <- "#ffffff"
+
+    font <- system.file("resources", "fonts", "LXGWWenKai-Regular.ttf",
+                        package = "rstatadoc")
+    if (nzchar(font) && file.exists(font)) {
+        file.copy(font, file.path(work_dir, "LXGWWenKai-Regular.ttf"),
+                  overwrite = TRUE)
+        font_src <- "LXGWWenKai-Regular.ttf"
+    } else {
+        font_src <- paste0("https://mdniceczx.oss-cn-beijing.aliyuncs.com/",
+                           "LXGWWenKai-Regular.ttf")
+    }
+    qr <- system.file("resources", "images", "rstata-qrcode1.png",
+                      package = "rstatadoc")
+    if (nzchar(qr) && file.exists(qr)) {
+        file.copy(qr, file.path(work_dir, "rstata-qrcode.png"),
+                  overwrite = TRUE)
+        qr_src <- "rstata-qrcode.png"
+    } else {
+        qr_src <- paste0("https://mdniceczx.oss-cn-beijing.aliyuncs.com/",
+                         "%E7%9F%AD%E4%B9%A6%E5%B9%B3%E5%8F%B0.png")
+    }
+
+    htmlstr <- paste0(
+        '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">',
+        '<meta name="viewport"content="width=device-width, initial-scale=1.0">',
+        '<title>示例页面</title><style>',
+        "@font-face {font-family: 'LXGWWenKai';src: url('", font_src,
+        "') format('truetype');font-weight: normal;font-style: normal;}",
+        '.container{width:fit-content;margin:0 auto;padding:10px;',
+        'border:0px solid#fff;font-family: LXGWWenKai;}',
+        '.content{display:flex;width:fit-content;margin:0 auto;padding:10px;',
+        'border:4px solid#DCDCDC;min-height:500px;height:500px;',
+        'background-color:', bg, ';}',
+        '.left{flex:2.35;margin:10px;position:relative}',
+        ".left::after{content:'';position:absolute;top:0;right:-20px;",
+        'width:4px;height:100%;background-color:#DCDCDC}',
+        '.left img{width:auto;height:480px;',
+        'aspect-ratio:attr(width)/attr(height);display:block;margin:0 auto}',
+        '.right{flex:1;display:flex;flex-direction:column;width:225px;',
+        'max-width:225px}.right-top{text-align:right;font-size:18px;',
+        'margin-bottom:10px;margin-left:30px;margin-top:10px;',
+        'margin-right:10px;color:#585858;height:30px;}',
+        '.right-middle{font-size:30px;margin-bottom:5px;text-align:right;',
+        'margin-left:20px;margin-right:10px;margin-top:160px}',
+        '.right-bottom img{width:180px;height:auto;display:block;',
+        'margin-left:auto;margin-right:0px}',
+        '.right-bottom-text{text-align:right;font-size:18px;margin-top:10px;',
+        'margin-right:10px;margin-bottom:10px}',
+        '.dotted-line{width:100%;border-bottom:6px dotted#DCDCDC;',
+        'margin-top:30px}</style></head><body>',
+        '<div class="container"><!--内容区域--><div class="content">',
+        '<div class="left"><img class="image"src="cropped_header.png"/></div>',
+        '<div class="right"><div class="right-top">',
+        .rstatadoc_html_attr(title), '</div>',
+        '<div class="right-middle">',
+        '<span style="color:#f05c3b">R</span>',
+        '<span style="color:#fed439">S</span>',
+        '<span style="color:#fd7446">ta</span>',
+        '<span style="color:#71d0f5">ta</span>',
+        '<span style="color:#8a9197">&nbsp;学院</span></div>',
+        '<div class="right-bottom"><img class="imageqr"src="', qr_src, '"/>',
+        '<div class="right-bottom-text"style="color:#f05c3b">',
+        '扫码进入<br>RStata 学院～</div></div></div></div>',
+        '<!--点状虚线--><div class="dotted-line"></div></div></body></html>')
+
+    html_file <- file.path(work_dir, "rstata_titlepic.html")
+    .rstatadoc_write_utf8(html_file, htmlstr)
+
+    pdf_file <- file.path(work_dir, "rstata_titlepic.pdf")
+    ## Chrome needs these flags on macOS sandboxes; chrome_print serves the
+    ## HTML's own directory, so the relative image / font paths resolve.
+    pagedown::chrome_print(
+        html_file, pdf_file,
+        options = list(paperWidth = 16, paperHeight = 12),
+        extra_args = c("--disable-gpu", "--disable-dev-shm-usage",
+                       "--no-sandbox"))
+
+    out <- file.path(output_dir, "titlepic.png")
+    suppressWarnings(
+        pdftools::pdf_convert(pdf_file, dpi = 300, filenames = out,
+                              verbose = FALSE))
+    if (!file.exists(out)) stop("titlepic conversion failed", call. = FALSE)
+    try(knitr::plot_crop(out), silent = TRUE)
+    invisible(out)
 }
 
 .rstatadoc_resolve_banner <- function(banner) {

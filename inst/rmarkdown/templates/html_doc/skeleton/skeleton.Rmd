@@ -57,7 +57,8 @@ knitr::opts_chunk$set(
 - 代码块带语言标签与「复制代码 / 下载代码 / PNG / SVG」按钮，PNG/SVG 为 carbon 窗口 + Monokai 配色的高清代码图片；表格右上角有「复制 Markdown / PNG / SVG」按钮，图表带磨砂玻璃底衬；
 - 正文图片按原始宽高比自动设宽：宽高比 > 2 时为 100%，< 0.5 时为 50%，其余为 80%；
 - 图片点击可放大预览，支持左右按钮、方向键切换与 Esc 关闭；
-- 编译时同时生成 `cover_2_35_1.png`（2350×1000）和 `cover_16_9.png`（1920×1080）两张封面，展示 header_image、标题与开头介绍且图片完整显示；各级标题使用文凯 Medium 字体；
+- 编译时同时生成 `titlepic.png`（约 3500×1760，移植自 `create_titlepic()` 的白底 RStata 风格，左侧 header_image、右上标题与二维码，底色取自图片左下角；需要 Chrome 与 `pagedown` / `pdftools`）、`wechat_titlepic.png`（2350×1000）和 `duanshu_titlepic.png`（1920×1080）三张标题图；后两张展示 header_image、标题与开头介绍且图片完整显示；各级标题使用文凯 Medium 字体；
+- 编译时还会把包内自带的 `rstata.png`（公众号二维码海报）和 `版权声明.pdf` 复制到本 Rmd 所在文件夹（同名文件不覆盖）；
 - 打印 PDF 时自动切换为简洁标题块、A4 页边距与页脚页码。
 
 设置 `header_image: false` 可以隐藏封面图，只保留玻璃标题区。

@@ -4,7 +4,7 @@
 </p>
   <h1>rstatadoc：RStata 风格的 R Markdown 文档模板</h1>
   <p><strong>把一份 R Markdown 编译成一张 macOS 磨砂玻璃风格的网页卡片</strong></p>
-  <p>磨砂玻璃 header · 可选封面图 · 离线 KaTeX · Stata 高亮 · 左侧目录 + 右侧图表索引 · 顺手生成两张封面 PNG</p>
+  <p>磨砂玻璃 header · 可选封面图 · 离线 KaTeX · Stata 高亮 · 左侧目录 + 右侧图表索引 · 顺手生成三张标题 PNG</p>
   <p><em>Self-contained HTML, native R Markdown output format. DeskDeck 把桌面变成一叠卡片，rstatadoc 把文档变成一张卡片。</em></p>
   <p><strong>简体中文</strong> · <a href="README.en.md">English</a></p>
 </div>
@@ -36,7 +36,7 @@ rstatadoc 是一个 R Markdown HTML 输出格式：不引入新的写作语法�
 - **离线** KaTeX 公式（也可切回 MathJax），Pandoc + 内置 Kate XML 实现 Stata 语法高亮
 - 双栏导航：左侧目录（支持筛选、平滑滚动、层级控制），右侧图表索引与文档统计
 - 代码块带语言徽章与「复制代码 / 下载代码 / PNG / SVG」按钮；表格可下载 CSV；图片点击放大预览
-- 每次编译额外生成 2.35:1 与 16:9 两张封面 PNG，直接可用于公众号或 slides
+- 每次编译额外生成 `titlepic.png`（RStata 白底标题图）、`wechat_titlepic.png`（2.35:1）与 `duanshu_titlepic.png`（16:9），直接可用于公众号、课程或 slides
 
 ## 名字从哪来
 
@@ -50,7 +50,7 @@ rstatadoc 是一个 R Markdown HTML 输出格式：不引入新的写作语法�
 
 ### 磨砂玻璃 header 与封面图
 
-标题区是半透明玻璃卡片 + 柔和渐变背景，右上角放封面图。渐变默认每次编译随机生成（`banner: random`），并且 HTML 标题区和自动生成的两张封面图**共享同一组颜色**。
+标题区是半透明玻璃卡片 + 柔和渐变背景，右上角放封面图。渐变默认每次编译随机生成（`banner: random`），并且 HTML 标题区和自动生成的两张分享封面**共享同一组颜色**。
 
 <p align="center">
   <img src="inst/resources/images/header-cover.svg" width="680" alt="封面图示例">
@@ -83,7 +83,13 @@ rstatadoc 是一个 R Markdown HTML 输出格式：不引入新的写作语法�
 
 ### 封面图与打印
 
-渲染时会在输出目录生成两张可直接分享的封面：`cover_2_35_1.png`（2350×1000）和 `cover_16_9.png`（1920×1080），展示标题、header 封面图和开头介绍；标题使用包内自带的文凯 Medium 字体。
+渲染时会在输出目录生成三张可直接分享的标题图：
+
+- `titlepic.png`（约 3500×1760，随 `header_image` 裁剪略有变化）：直接移植 `rstatacreator::create_titlepic()` 的 HTML/CSS → Chrome → PDF → PNG 流程，RStata 白底卡片风格，左侧放 `header_image`，右上放文档标题，右侧还有彩色 RStata 学院标识与二维码；卡片底色取自封面图左下角像素
+- `wechat_titlepic.png`（2350×1000，原 `cover_2_35_1.png`）：公众号头图
+- `duanshu_titlepic.png`（1920×1080，原 `cover_16_9.png`）：短书 / slides 封面
+
+两张分享封面展示标题、header 封面图和开头介绍；标题使用包内自带的文凯 Medium 字体。设 `titlepic: false`（YAML 顶层或输出格式参数）可以跳过 `titlepic.png`。
 
 打印 / 导出 PDF 时自动切到简洁标题块、A4 页边距和页脚页码；打印页右上角原本的封面图换成二维码卡片。`docnav_print_footer` / `docnav_print_text` 控制打印页脚。
 
@@ -134,6 +140,7 @@ rmarkdown::render("report.Rmd", output_format = rstatadoc::html_doc())
 | 换封面图 | YAML 顶层 `header_image: "images/cover.png"`；隐藏用 `header_image: false` |
 | 改渐变底色 | `banner: random`（每次随机）/ 固定渐变 / 颜色向量 / `false` |
 | 改封面上的介绍文字 | YAML 顶层 `cover_intro: "..."`；不填自动取正文第一段 |
+| 不生成白底标题图 | `titlepic: false`（YAML 顶层或 `html_doc()` 参数） |
 | 改目录 / 图表索引标题 | `docnav_toc_title` / `docnav_media_title` |
 | 关掉二维码或统计 | `docnav_qr: false` / `docnav_stats: false` |
 | 换公式引擎 | `math: mathjax`（默认 `katex`，离线） |
@@ -149,8 +156,11 @@ rmarkdown::render("report.Rmd", output_format = rstatadoc::html_doc())
 | 文件 | 说明 |
 | --- | --- |
 | `report.html` | 自包含网页：字体、图片、KaTeX 脚本、CSS / JS 全部内嵌，单文件即可分发 |
-| `cover_2_35_1.png` | 2350×1000 封面，适合公众号头图 |
-| `cover_16_9.png` | 1920×1080 封面，适合 slides / 视频封面 |
+| `titlepic.png` | 约 3500×1760 白底卡片标题图（header_image + 标题 + 二维码），可用 `titlepic: false` 关闭；需 Chrome 与 `pagedown` / `pdftools` |
+| `wechat_titlepic.png` | 2350×1000 封面，适合公众号头图 |
+| `duanshu_titlepic.png` | 1920×1080 封面，适合短书 / slides / 视频封面 |
+
+另外每次编译会把包内自带的 `rstata.png`（公众号二维码海报）和 `版权声明.pdf` 复制到 Rmd 所在文件夹；已存在的同名文件不会被覆盖。
 
 设置 `keep_md: true` 会额外保留中间 `.md`。`self_contained: false` 时资源改为同目录的独立文件，不会内嵌。
 
@@ -164,7 +174,8 @@ rmarkdown::render("report.Rmd", output_format = rstatadoc::html_doc())
 - `inst/resources/css/` — `doc.css` 主题、`docnav.css` 导航、`doc-override.css` 覆盖、四种 highlight 配色、离线 `katex.min.css`
 - `inst/resources/js/` — `docnav.js`（目录 / 索引 / 统计）、`block-tools.js`（语言徽章 / 代码下载 / 图片自适应）、`code-image.js`（carbon + Monokai 代码图）、`table-image.js`（表格导出）、`lightbox.js`（图片放大），以及离线 KaTeX 两个脚本
 - `inst/resources/fonts/` — 文凯 Medium / Regular（封面与水印）、FiraCode、Cascadia Code、Open Sans 与 KaTeX 字体
-- `inst/resources/images/` — `header-cover.svg`、`rstata-qrcode1.png`、`favicon.svg`
+- `inst/resources/images/` — `header-cover.svg`、`rstata-qrcode1.png`、`rstata.png`（二维码海报）、`favicon.svg`
+- `inst/resources/docs/` — `版权声明.pdf`（编译时复制到 Rmd 目录）
 - `inst/resources/xml/stata.xml` — Pandoc 的 Stata 语法定义（`--syntax-definition=`）
 - `inst/resources/templates/doc.html` — Pandoc HTML 模板，只加 header wrapper 与 RStata 页脚
 
@@ -173,7 +184,8 @@ rmarkdown::render("report.Rmd", output_format = rstatadoc::html_doc())
 ## 已知限制
 
 - 自包含模式把字体、KaTeX 和图片全部内嵌，HTML 体积会偏大；需要拆分时设 `self_contained: false`
-- 封面 PNG 由 R 基础图形设备绘制，中文标题依赖 `sysfonts` + `showtext`（包内已带文凯字体）；这两个可选包缺失时回退到 sans 字体
+- 两张分享封面 PNG 由 R 基础图形设备绘制，中文标题依赖 `sysfonts` + `showtext`（包内已带文凯字体）；这两个可选包缺失时回退到 sans 字体
+- `titlepic.png` 需要本机 Chrome 及 `pagedown` / `pdftools` / `knitr` / `magick`；缺失时只跳过这一张图，不影响 HTML 与另两张封面
 - `math: katex` 与 `math: mathjax` 二选一；KaTeX 离线，MathJax 需要联网加载脚本
 - 导航面板、代码图片按钮、图片灯箱依赖 JavaScript；禁用 JS 时文档退化为静态 HTML
 - `docnav_min_width` 会被夹取到不小于 960 px

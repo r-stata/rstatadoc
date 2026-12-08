@@ -17,7 +17,9 @@ Suggests:
     jsonlite,
     magick,
     showtext,
-    sysfonts
+    sysfonts,
+    pagedown,
+    pdftools
 SystemRequirements: pandoc (>= 1.12.3)
 URL: https://tidyfriday.cn/
 BugReports: https://tidyfriday.cn/

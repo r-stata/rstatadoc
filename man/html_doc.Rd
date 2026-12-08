@@ -16,7 +16,7 @@ html_doc(highlight = "rstatadoc-glass", css = NULL, math = c("katex", "mathjax")
   header_image_alt = "", cover_intro = NULL,
   header_kicker = "RStata · Document",
   docnav_print_footer = TRUE, docnav_print_text = "微信公众号 RStata",
-  favicon = "embedded", ...)
+  favicon = "embedded", titlepic = TRUE, ...)
 }
 \arguments{
   \item{highlight}{Syntax highlight style: \code{rstatadoc-glass} (default), \code{xcode}, \code{github} or \code{vignette}.}
@@ -48,6 +48,11 @@ html_doc(highlight = "rstatadoc-glass", css = NULL, math = c("katex", "mathjax")
   \item{docnav_print_footer}{Add branding/page footer to printed pages.}
   \item{docnav_print_text}{Text in the printed footer.}
   \item{favicon}{Default \code{"embedded"} inlines the bundled RStata \code{favicon.svg}.}
+  \item{titlepic}{Generate \code{titlepic.png} on every render: a white-card
+  RStata title image built from \code{header_image} and the document title,
+  using the \code{create_titlepic()} HTML/Chrome pipeline. Needs Chrome and
+  \code{pagedown}/\code{pdftools}. Set \code{FALSE} to skip it; a top-level
+  \code{titlepic} YAML key wins.}
   \item{\dots}{Additional arguments passed to \code{html_document()}.}
 }
 \value{
@@ -57,8 +62,9 @@ An R Markdown output format.
 Creates a self-contained HTML document with a macOS-inspired frosted-glass
 header and an optional 16:9 cover image. Code blocks, figures and tables use
 frosted panels; code blocks receive language badges and download buttons and
-tables receive CSV download buttons. Rendering also writes 2.35:1 and 16:9 PNG
-covers to the output directory. The page embeds RStata branding, an outline,
+tables receive CSV download buttons. Rendering also writes
+\code{wechat_titlepic.png} (2.35:1), \code{duanshu_titlepic.png} (16:9) and
+\code{titlepic.png} into the output directory. The page embeds RStata branding, an outline,
 a figure/table index, offline KaTeX math and Stata syntax highlighting.
 \code{html_gallery()} is a backwards-compatible alias.
 }

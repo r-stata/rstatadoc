@@ -4,7 +4,7 @@
 </p>
   <h1>rstatadoc — an RStata-style R Markdown template</h1>
   <p><strong>Turn an R Markdown document into a macOS frosted-glass web card</strong></p>
-  <p>Frosted-glass header · optional cover image · offline KaTeX · Stata highlighting · outline + figure/table index · two share-ready covers generated for free</p>
+  <p>Frosted-glass header · optional cover image · offline KaTeX · Stata highlighting · outline + figure/table index · three share-ready title images generated for free</p>
   <p><em>Self-contained HTML, native R Markdown output format. DeskDeck turns your desktop into a deck of cards; rstatadoc turns a document into one card.</em></p>
   <p><a href="README.md">简体中文</a> · <strong>English</strong></p>
 </div>
@@ -36,7 +36,7 @@ rstatadoc is an R Markdown HTML output format. It asks you to learn no new synta
 - **Offline** KaTeX math (MathJax optional), and Stata highlighting via Pandoc with a bundled Kate XML definition
 - Two-column navigation: a filterable outline with smooth scrolling and depth control, plus a figure/table index and document statistics
 - Language badges and copy / download / PNG / SVG buttons on code blocks; CSV download on tables; click-to-zoom on images
-- Every render also writes 2.35:1 and 16:9 cover PNGs, ready for a blog post or a slide deck
+- Every render also writes `titlepic.png` (white-card RStata title image), `wechat_titlepic.png` (2.35:1) and `duanshu_titlepic.png` (16:9), ready for a blog post or a slide deck
 
 ## Where the name comes from
 
@@ -50,7 +50,7 @@ rstatadoc is an R Markdown HTML output format. It asks you to learn no new synta
 
 ### Frosted-glass header and cover image
 
-The header is a translucent glass card on a soft gradient, with a cover image on the right. By default the gradient is regenerated on every render (`banner: random`) and the HTML header **shares the exact same colours** with the two generated cover PNGs.
+The header is a translucent glass card on a soft gradient, with a cover image on the right. By default the gradient is regenerated on every render (`banner: random`) and the HTML header **shares the exact same colours** with the two generated share covers.
 
 <p align="center">
   <img src="inst/resources/images/header-cover.svg" width="680" alt="Example cover image">
@@ -83,7 +83,13 @@ On wide screens (1480 px by default) the outline is pinned on the left and the f
 
 ### Cover images and print
 
-Each render writes two share-ready covers into the output directory: `cover_2_35_1.png` (2350×1000) and `cover_16_9.png` (1920×1080), showing the title, header image and opening paragraph. Titles use the bundled LXGW WenKai Medium font.
+Each render writes three share-ready images into the output directory:
+
+- `titlepic.png` (about 3500×1760, depending on the cropped `header_image`): a direct port of `rstatacreator::create_titlepic()`'s HTML/CSS → Chrome → PDF → PNG pipeline, with `header_image` on the left, the document title on the top right, a coloured RStata wordmark and the QR code; the card background is sampled from the cover image's bottom-left pixel
+- `wechat_titlepic.png` (2350×1000, formerly `cover_2_35_1.png`): article header
+- `duanshu_titlepic.png` (1920×1080, formerly `cover_16_9.png`): course / slide cover
+
+The two share covers show the title, header image and opening paragraph, using the bundled LXGW WenKai Medium font. Set `titlepic: false` (YAML or format argument) to skip `titlepic.png`.
 
 When printing or exporting to PDF the page switches to a compact title block, A4 margins and a numbered footer; the header image in print is replaced by a QR card. `docnav_print_footer` / `docnav_print_text` control the printed footer.
 
@@ -149,8 +155,11 @@ Rendering `report.Rmd` produces:
 | File | Description |
 | --- | --- |
 | `report.html` | Self-contained page: fonts, images, KaTeX scripts, CSS and JS all inlined — one file to share |
-| `cover_2_35_1.png` | 2350×1000 cover, sized for article headers |
-| `cover_16_9.png` | 1920×1080 cover, sized for slides / video thumbnails |
+| `titlepic.png` | about 3500×1760 white-card title image (`header_image` + title + QR code); disable with `titlepic: false`; needs Chrome plus `pagedown` / `pdftools` |
+| `wechat_titlepic.png` | 2350×1000 cover, sized for article headers |
+| `duanshu_titlepic.png` | 1920×1080 cover, sized for slides / video thumbnails |
+
+Each render also copies the bundled `rstata.png` (QR poster) and `版权声明.pdf` into the Rmd's directory; existing files are never overwritten.
 
 `keep_md: true` additionally keeps the intermediate `.md`. With `self_contained: false`, resources are written as separate files next to the HTML instead of being inlined.
 
@@ -164,7 +173,8 @@ Rendering `report.Rmd` produces:
 - `inst/resources/css/` — `doc.css` theme, `docnav.css`, `doc-override.css`, four highlight palettes and offline `katex.min.css`
 - `inst/resources/js/` — `docnav.js` (outline / index / stats), `block-tools.js` (language badges / code download / image sizing), `code-image.js` (carbon + Monokai code images), `table-image.js` (table export), `lightbox.js` (image zoom), plus the two offline KaTeX scripts
 - `inst/resources/fonts/` — LXGW WenKai Medium / Regular (covers and watermark), FiraCode, Cascadia Code, Open Sans and KaTeX fonts
-- `inst/resources/images/` — `header-cover.svg`, `rstata-qrcode1.png`, `favicon.svg`
+- `inst/resources/images/` — `header-cover.svg`, `rstata-qrcode1.png`, `rstata.png` (QR poster), `favicon.svg`
+- `inst/resources/docs/` — `版权声明.pdf` (copied to the Rmd directory on render)
 - `inst/resources/xml/stata.xml` — Stata grammar definition for Pandoc (`--syntax-definition=`)
 - `inst/resources/templates/doc.html` — Pandoc HTML template that only adds header wrappers and the RStata footer
 
