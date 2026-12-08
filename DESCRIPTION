@@ -3,8 +3,7 @@ Type: Package
 Title: macOS Glass Style R Markdown HTML Template for RStata
 Version: 1.0.0
 Date: 2026-12-04
-Author: RStata
-Maintainer: RStata <rstata@tidyfriday.cn>
+Authors@R: person("微信公众号 RStata", email = "rstata_inc@163.com", role = c("aut", "cre"))
 Description: Provides an R Markdown HTML output format with a macOS-inspired
     frosted-glass header, optional header cover image, embedded WeChat official
     account RStata branding, offline KaTeX math, Stata syntax highlighting, a
@@ -14,6 +13,7 @@ Imports:
     xfun
 Suggests:
     knitr,
+    StataEngine,
     jsonlite,
     magick,
     showtext,

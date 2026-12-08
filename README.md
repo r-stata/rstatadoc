@@ -62,7 +62,7 @@ rstatadoc 是一个 R Markdown HTML 输出格式：不引入新的写作语法�
 - `banner` 可填固定 CSS 渐变、颜色向量（自动拼成线性渐变）、`NULL`（用内置玻璃壁纸）或 `FALSE`（不注入变量）
 - 站点图标默认内嵌 RStata `favicon.svg`；`favicon: false` 关闭
 
-### 双栏导航与文档统计
+### 双栏导航与文档统计 
 
 宽屏（默认 ≥ 1480 px）时目录固定在左、图表索引固定在右，窄屏可展开。目录支持标题筛选、平滑滚动、最深层级控制；图表索引自动收集带 caption 的表格和图片。
 
@@ -75,7 +75,8 @@ rstatadoc 是一个 R Markdown HTML 输出格式：不引入新的写作语法�
 ### 公式、代码与图表
 
 - `math: katex`（默认）离线渲染，`\(...\)` / `\[...\]` 以及 `$...$` / `$$...$$` 都支持；`math: mathjax` 可切回在线公式
-- `highlight` 可选 `rstatadoc-glass`（默认，贴合玻璃卡片）、`xcode`、`github`、`vignette`；Stata 语法由内置的 `stata.xml` 注册到 Pandoc
+- `highlight` 可选 `rstatadoc-glass`（默认，贴合玻璃卡片）、`xcode`、`github`、`vignette`；Stata 语法由内置的 `stata.xml` 注册到 Pandoc 
+- 装了 [StataEngine](https://github.com/r-stata/StataEngine) 后，模板 setup 块会自动注册 `{stata}` 引擎：Stata 代码可执行，结果用 `*>` 前缀紧跟命令，绘图命令的图片自动保存并插在命令下方；未安装时模板照常渲染，静态 `stata` 代码块的高亮不受影响
 - 代码块自动识别语言并加徽章，提供复制、下载源码、导出 PNG / SVG 图片（carbon 窗口 + Monokai 配色，浏览器端生成，无需外部服务）
 - 表格提供「复制 Markdown / PNG / SVG」按钮（SVG/PNG 由表格 DOM 生成）
 - 正文图片按原始宽高比自动设宽：宽高比 > 2 为 100%，< 0.5 为 50%，其余 80%；点击可放大，支持左右按钮、方向键切换与 `Esc` 关闭

@@ -76,6 +76,7 @@ On wide screens (1480 px by default) the outline is pinned on the left and the f
 
 - `math: katex` (default) renders offline; `\(...\)` / `\[...\]` and `$...$` / `$$...$$` all work; `math: mathjax` switches back to the online engine
 - `highlight` chooses `rstatadoc-glass` (default, matched to the glass cards), `xcode`, `github` or `vignette`; Stata grammar is registered with Pandoc via the bundled `stata.xml`
+- When [StataEngine](https://github.com/r-stata/StataEngine) is installed, the template's setup chunk registers the `{stata}` engine automatically: Stata code runs, results are prefixed with `*>` right under each command, and figures are saved and inserted below their commands; without it the template still renders and static `stata` blocks keep their highlighting
 - Code blocks get a language badge plus copy, source download and PNG / SVG export (carbon window + Monokai palette, generated in the browser with no external service)
 - Tables get "copy Markdown / PNG / SVG" buttons generated from the table DOM
 - Body images are sized by aspect ratio: 100% above 2:1, 50% below 0.5:1, 80% otherwise; click to zoom, with arrow buttons, keyboard arrows and `Esc` to close

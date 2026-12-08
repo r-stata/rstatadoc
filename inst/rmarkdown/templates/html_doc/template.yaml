@@ -1,6 +1,7 @@
 name: RStata Document (macOS Glass HTML)
 description: >
   R Markdown HTML document with a macOS frosted-glass header, optional cover
-  image, embedded branding, offline math, Stata syntax highlighting, an outline
-  and a figure/table index.
+  image, embedded branding, offline math, Stata syntax highlighting and
+  execution via StataEngine (when installed), an outline, and a figure/table
+  index.
 create_dir: false

@@ -44,6 +44,19 @@ knitr::opts_chunk$set(
   fig.align = "center",
   comment = "#>"
 )
+
+# StataEngine：注册 {stata} 引擎，让 Stata 代码块可执行、结果紧跟命令、图片自动插入。
+# 未安装 StataEngine 时跳过，模板仍可正常渲染。
+# Stata 语法高亮由 rstatadoc 自带的 stata.xml + kate 提供，无需 use_stata_highlight()。
+if (requireNamespace("StataEngine", quietly = TRUE)) {
+  library(StataEngine)
+  use_stata_engine()
+}
+
+# 有 StataEngine 且本机找得到 Stata 时才执行下面的 {stata} 示例块，
+# 没装的用户只会看到代码，不会报错。
+stata_ready <- requireNamespace("StataEngine", quietly = TRUE) &&
+  nzchar(StataEngine::find_stata_path())
 ```
 
 ## 一、文档概览
@@ -73,7 +86,9 @@ $$
        {\sum_{i=1}^n (x_i - \bar{x})^2}
 $$
 
-## 三、Stata 代码高亮
+## 三、Stata 代码高亮与运行
+
+静态展示用三反引号代码块即可，语法高亮由模板自带的 `stata.xml` 提供：
 
 ```stata
 clear all
@@ -83,6 +98,17 @@ netplot using "edges.dta", nodevar(node) fromvar(from) tovar(to) ///
 netgraph using plot.dta, groupvar(islisted) label ///
     title("供应链网络") saving(network.png) width(3200) replace
 ```
+
+装了 `StataEngine` 后，`{stata}` 代码块会真正执行：结果用 `*>` 前缀紧跟在各自命令后面，绘图命令生成的图片自动保存并插在命令下方。没装 `StataEngine` 或本机没有 Stata 时，这个块只显示代码、不会报错。
+
+```{stata stata-engine-demo, eval=stata_ready, fig.cap="图 1：Stata 生成的汽车价格与油耗散点图"}
+sysuse auto, clear
+summarize price mpg
+regress price mpg weight
+twoway scatter price mpg
+```
+
+`{stata}` 块可用选项见 `StataEngine` 文档，常用的有 `stata.log`（`result`/`full`/`none`）、`stata.fig.width`、`stata.fig.format`、`stata.output.filter` 等。
 
 ## 四、表格与图片索引
 
